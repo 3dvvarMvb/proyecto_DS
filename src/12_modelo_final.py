@@ -299,9 +299,11 @@ def main() -> int:
         "Top 10 features por importancia en el modelo final:\n\n"
     )
     lines.append(df_imp.head(10).to_markdown(index=False, floatfmt=",.4f"))
-    lines.append("\n\nLas dos primeras variables dominantes son **lag1** y **lag12** de `energia_kwh`, "
-                 "lo que captura tanto persistencia mes-a-mes como estacionalidad anual. "
-                 "Esto es información que la distribuidora **realmente tiene** el día 1 del mes t.\n")
+    lines.append("\n\nLas variables más influyentes son históricos de energía: "
+                 "`energia_kwh_rolling_6`, `energia_kwh_lag1`, `energia_kwh_rolling_3` y `energia_kwh_lag12`. "
+                 "El equipo interpreta esto como evidencia de persistencia reciente y estacionalidad anual, "
+                 "sin depender de `clientes_facturados` del mismo mes. "
+                 "Toda esa información está disponible para la distribuidora el día 1 del mes t.\n")
 
     lines.append("\n## 7. Figuras\n\n")
     lines.append("- `reports/Imagenes/fase2_04_real_vs_predicho.png` — log-log de pares reales vs predichos.\n")

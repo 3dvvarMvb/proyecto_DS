@@ -82,7 +82,7 @@
 - No era leakage temporal estricto, pero sí leakage operativo: la distribuidora no conoce ese valor el día 1 del mes.
 - Decisión: la columna no entra al pipeline. Se permiten sus rezagos (lag 1, 2, 3).
 
-**Gráfico:** dos barras horizontales — antes (clientes_facturados ≈ 0.89) y después (lag1 + lag12 ≈ 0.6 distribuido).
+**Gráfico recomendado:** [`reports/Imagenes/fase2_06_importancia_variables.png`](Imagenes/fase2_06_importancia_variables.png) — la importancia del modelo final con `clientes_facturados` ya fuera; mostrar lado a lado con la importancia de Presentación 1 si el espacio lo permite.
 
 **Lo que dice el expositor:** "Si el modelo necesita una variable que la distribuidora aún no tiene, no sirve. La sacamos y el R² bajó como se esperaba; eso es honesto."
 
@@ -175,11 +175,11 @@
 
 ## Slide 13 — Interpretación: importancia de variables
 
-**Contenido:** top 6 features: `energia_kwh_lag1`, `energia_kwh_lag12`, `energia_kwh_rolling_3`, `energia_kwh_rolling_6`, `clientes_facturados_lag1`, `comuna`.
+**Contenido:** top 6 features por importancia: `energia_kwh_rolling_6` (0.229), `energia_kwh_lag1` (0.164), `energia_kwh_rolling_3` (0.144), `energia_kwh_lag12` (0.133), `energia_kwh_lag3` (0.110), `energia_kwh_lag2` (0.097). Las features categóricas (region, comuna, tarifa) suman menos del 0.3 % combinadas.
 
 **Gráfico recomendado:** [`reports/Imagenes/fase2_06_importancia_variables.png`](Imagenes/fase2_06_importancia_variables.png).
 
-**Lo que dice el expositor:** "Ninguna variable concentra más del 50 % de la decisión. La persistencia (lag1) y la estacionalidad anual (lag12) reparten la importancia. Esto es exactamente lo que esperaríamos en una serie temporal de facturación."
+**Lo que dice el expositor:** "Las variables más influyentes son históricos de energía: rolling de 6 meses, lag1, rolling de 3 meses y lag12. El equipo interpreta esto como evidencia de persistencia reciente y estacionalidad anual, sin depender de `clientes_facturados` del mismo mes. Ninguna variable concentra más del 25 % de la decisión, lo que reparte el riesgo entre múltiples señales históricas."
 
 ---
 
@@ -248,10 +248,34 @@
 
 ---
 
+## Slide A0 — Auditoría de leakage y correlación (apéndice expuesto si hay tiempo)
+
+**Título:** Auditoría de leakage y correlación.
+
+**Contenido:**
+
+- Heatmap de correlaciones Pearson sobre features numéricas y target.
+- Tabla resumen de features permitidas vs excluidas del modelo.
+- Confirmación numérica: la rolling mean usa `shift(1)`, y train/test no comparten meses.
+
+**Gráficos recomendados:**
+
+- [`reports/Imagenes/fase2_10_heatmap_correlacion_pearson.png`](Imagenes/fase2_10_heatmap_correlacion_pearson.png)
+- [`reports/Imagenes/fase2_15_resumen_leakage_features.png`](Imagenes/fase2_15_resumen_leakage_features.png)
+
+**Lo que dice el expositor:** "La alta correlación entre `energia_kwh_lag1` y `energia_kwh` no es leakage: es la firma de una serie temporal con persistencia. Una variable rezagada es válida porque la distribuidora la conoce antes del mes objetivo. La verificación numérica está en `reports/fase2_auditoria_leakage.md` y `reports/fase2_auditoria_final.md`."
+
+---
+
 ## Apéndice (slides de respaldo, no se exponen por defecto)
 
-- A1 — Diagrama del pipeline completo (`src/02 → 04 → 05 → 10 → 11 → 12 → 13`).
+- A1 — Diagrama del pipeline completo (`src/02 → 10 → 11 → 12 → 13 → 14`).
 - A2 — Tabla completa de validación por fold (`reports/fase2_validacion_resultados.csv`).
 - A3 — Residuos del modelo final ([`reports/Imagenes/fase2_05_residuos.png`](Imagenes/fase2_05_residuos.png)).
 - A4 — Notebook reproducible ([`notebooks/analisis_final_reproducible.ipynb`](../notebooks/analisis_final_reproducible.ipynb)).
 - A5 — Reporte de interpretación (`reports/fase2_interpretacion_resultados.md`).
+- A6 — Heatmap Spearman ([`reports/Imagenes/fase2_11_heatmap_correlacion_spearman.png`](Imagenes/fase2_11_heatmap_correlacion_spearman.png)).
+- A7 — Distribución log del target ([`reports/Imagenes/fase2_12_distribucion_target_log.png`](Imagenes/fase2_12_distribucion_target_log.png)).
+- A8 — Lag1 vs target ([`reports/Imagenes/fase2_13_lag1_vs_target.png`](Imagenes/fase2_13_lag1_vs_target.png)) y Lag12 vs target ([`reports/Imagenes/fase2_14_lag12_vs_target.png`](Imagenes/fase2_14_lag12_vs_target.png)).
+- A9 — Auditoría de leakage detallada (`reports/fase2_auditoria_leakage.md`).
+- A10 — Auditoría final del dataset (`reports/fase2_auditoria_final.md`).
