@@ -18,5 +18,8 @@ Los siguientes archivos se generan al ejecutar el pipeline y no están incluidos
 |---|---|---|
 | `data/interim/` | `facturacion_clean.parquet`, `facturacion_clean.csv` | `src/02_limpieza_facturacion.py` |
 | `data/processed/` | `modeling_energia_kwh.parquet`, `modeling_consumo_promedio.parquet`, `modeling_con_auxiliares.parquet` | `src/04_preparar_datasets_modelado.py`, `src/05_integrar_auxiliares.py` |
+| `data/processed/` | `modelo_temporal.parquet` (dataset panel con lags y rolling para Fase 2) | `src/10_features_temporales.py` |
+| `data/processed/` | `predicciones_test2024.parquet` (predicciones del modelo final sobre 2024) | `src/12_modelo_final.py` |
+| `models/` | `modelo_final.joblib` (pipeline serializado de la Fase 2) | `src/12_modelo_final.py` |
 
 Para regenerar los archivos intermedios ejecutar el pipeline descrito en el `README.md` principal.

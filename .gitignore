@@ -15,6 +15,9 @@ data/processed/
 
 # Generated metadata
 reports/model_selection_meta.json
+reports/fase2_validacion_meta.json
+reports/fase2_modelo_final_meta.json
+reports/facturacion_clean_summary.md
 
 # Local tool configuration
 .claude/

@@ -20,8 +20,10 @@ proyecto_DS/
 │   ├── raw/                   # Datasets originales (sin modificar)
 │   └── README.md              # Fuentes y descripción de archivos raw
 ├── notebooks/
-│   └── analisis_reproducible.ipynb
+│   ├── analisis_reproducible.ipynb        # Presentación 1
+│   └── analisis_final_reproducible.ipynb  # Presentación 2 (Fase 2)
 ├── docs/                      # Informe escrito (PDF u otros documentos)
+├── models/                    # Modelo final serializado (joblib)
 ├── src/
 │   ├── 01_inventario_datasets.py
 │   ├── 02_limpieza_facturacion.py
@@ -31,7 +33,11 @@ proyecto_DS/
 │   ├── 06_auditoria_datos.py
 │   ├── 07_graficos_presentacion.py
 │   ├── 08_modelo_energia.py
-│   └── 09_seleccion_modelo_correlacion.py
+│   ├── 09_seleccion_modelo_correlacion.py
+│   ├── 10_features_temporales.py            # Fase 2
+│   ├── 11_validacion_modelos.py             # Fase 2
+│   ├── 12_modelo_final.py                   # Fase 2
+│   └── 13_interpretacion_modelo.py          # Fase 2
 └── reports/
     ├── auditoria_datos.md
     ├── calidad_target_energia.md
@@ -40,7 +46,13 @@ proyecto_DS/
     ├── resumen_analisis_exploratorio.md
     ├── resumen_modelo_energia.md
     ├── guion_presentacion.md
-    └── Imagenes/            # 17 figuras generadas por los scripts
+    ├── fase2_cliente_objetivo.md             # Fase 2
+    ├── fase2_features_temporales.md          # Fase 2
+    ├── fase2_validacion_modelos.md           # Fase 2
+    ├── fase2_modelo_final.md                 # Fase 2
+    ├── fase2_interpretacion_resultados.md    # Fase 2
+    ├── fase2_guion_presentacion.md           # Fase 2
+    └── Imagenes/                             # Figuras (presentación 1 + fase 2)
 ```
 
 ## Reproducción del pipeline
@@ -60,6 +72,45 @@ python src/09_seleccion_modelo_correlacion.py    # → reports/Imagenes/ (08–1
 ```
 
 El notebook `notebooks/analisis_reproducible.ipynb` replica las conclusiones principales de la Presentación 1 en un único archivo ejecutable.
+
+## Fase 2 — Modelo final orientado a distribuidoras eléctricas
+
+Tras el feedback de Presentación 1, el equipo reformula el problema con un cliente concreto y corrige el leakage operativo. La etapa completa de Fase 2 vive en los scripts 10–13 y los reportes `reports/fase2_*.md`.
+
+**Cliente objetivo:** distribuidoras eléctricas chilenas (Enel, CGE, Saesa, Frontel, Chilectra Río Maipo).
+
+**Problema de negocio:** estimar la energía mensual facturada por panel `(comuna, tipo_clientes, tarifa)` antes del cierre del mes, para validar la proyección de ingresos, detectar desvíos y priorizar campañas comerciales.
+
+**Corrección de leakage:** `clientes_facturados` del mes t **deja de usarse** como feature. Se reemplaza por sus rezagos (`_lag1`, `_lag2`, `_lag3`) y por lags del target (`energia_kwh_lag1`, `_lag2`, `_lag3`, `_lag12`) más rolling means de meses previos.
+
+**Validación:** expanding-window de 3 folds (val 2022, val 2023, val 2024) — el fold 3 actúa también como test final.
+
+**Cómo ejecutar la fase 2:**
+
+```bash
+python src/10_features_temporales.py          # → data/processed/modelo_temporal.parquet
+python src/11_validacion_modelos.py           # → reports/fase2_validacion_modelos.md
+python src/12_modelo_final.py                 # → models/modelo_final.joblib, reports/fase2_modelo_final.md
+python src/13_interpretacion_modelo.py        # → reports/fase2_interpretacion_resultados.md
+```
+
+El notebook `notebooks/analisis_final_reproducible.ipynb` replica las conclusiones de la Fase 2.
+
+### Resultados Fase 2 (test 2024, modelo final)
+
+| Modelo | MAE (kWh) | RMSE (kWh) | R² | WAPE |
+|---|---:|---:|---:|---:|
+| ExtraTrees(n=80, d=12) | 66 019 | 342 397 | 0.9768 | 12.4 % |
+| Persistencia (lag1)    | — | 367 930 | — | 14.7 % |
+| Dummy (media)          | — | 2 247 736 | ≈ 0 | 150 % |
+
+**Mejoras frente a Presentación 1:**
+
+- Sin información del mes t → modelo operativo, no contable.
+- Validación expanding-window con 3 folds en lugar de holdout único.
+- Métrica WAPE alineada con el criterio de la distribuidora.
+- Diagnóstico explícito de overfitting (gap R² train−test) y underfitting (R²_train).
+- Interpretación por región, tipo de cliente y mes para guiar decisiones operativas.
 
 ## Dependencias
 
